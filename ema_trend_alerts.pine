@@ -1,0 +1,26 @@
+//@version=6
+// EMA Trend Pullback — Alerts
+// Use this version when you only need signals and alerts.
+// Long-only. No leverage.
+
+indicator("EMA Trend Pullback — Alerts", overlay = true)
+
+fastLen  = input.int(15,  "Fast EMA", minval = 2)
+slowLen  = input.int(200, "Slow EMA", minval = 50)
+useFilter = input.bool(true, "Require close above slow EMA")
+
+fast = ta.ema(close, fastLen)
+slow = ta.ema(close, slowLen)
+
+bull       = not useFilter or close > slow
+buySignal  = bull and ta.crossover(close, fast)
+exitSignal = ta.crossunder(close, fast)
+
+plot(fast, "EMA fast", color = color.new(#f6b94a, 0), linewidth = 2)
+plot(slow, "EMA slow", color = color.new(#5aa7ff, 0), linewidth = 2)
+bgcolor(bull ? color.new(color.green, 94) : color.new(color.red, 94))
+plotshape(buySignal,  "Buy",  shape.triangleup,   location.belowbar, color.new(#35d39a, 0), size = size.tiny)
+plotshape(exitSignal, "Exit", shape.triangledown, location.abovebar, color.new(#ff5f7a, 0), size = size.tiny)
+
+alertcondition(buySignal,  "Buy signal",  "EMA Trend Pullback BUY {{ticker}} @ {{close}}")
+alertcondition(exitSignal, "Exit signal", "EMA Trend Pullback EXIT {{ticker}} @ {{close}}")
